@@ -1,0 +1,14 @@
+{
+  "frame2time_val.json": "184a8b70e8ac9c9477deb0c31073c55e546b1bbce8dbc01e04902ac35db3ab51",
+  "gsub_val.json": "991d441ad180039976effc78e6bda0dfb9ca80c6a066bd46fa1fcce4deffbcab",
+  "train.csv": "b1959dcc2d2b7cbdeccf90302918e56fcc9aa8c30c4c17b935a95b6067d6c5c4",
+  "val.csv": "b0270bfca091bf1191d9eef900d778520679099484d353672bb374aff5556be9",
+  "video_feature/CLIP_L/val.h5": "79edaf2ea11e1d5ebfb4c7ea262337093e22062cdc36f8a5d3fc61e3536ae874",
+  "video_feature/CLIP_L/train.h5": "ac32a493ae0b9aff8ccf34fed2ff9d8cd7c7741b0e5810704327e54298bf2e69",
+  "causal_feature/visual_clusters.npy": "8edce8edb811f63cf6c666c54990a9a3489c8c8ca57083fbad2b0b10fe7c42da",
+  "causal_feature/qa_graphs.npy": "58d03a278eb37d813eeaa8ecd5c811d46cb6a5acfb068c354e0cd56e0b440c17",
+  "test_source/frame2time_test.json": "afab9e447aca760a37bf25ad61a6e59d76df3263edda7f75820db5f2a5431898",
+  "test_source/gsub_test.json": "9b34be0f23b546ad4202ba2692562cfda7a0bbcea894712ea443be1ff67e47a5",
+  "test_source/test.csv": "9f37cd586304602c519135820e0f710be8ae2b638b9920dcfe05b1193098f152",
+  "test_source/STAR_test.json": "769f3033a71bfd55a5042a94b1463696d563ce37447addd42b65e208ee5678fc"
+}

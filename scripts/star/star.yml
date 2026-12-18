@@ -1,0 +1,129 @@
+dataset:
+  name: star
+  csv_path: data
+  features_path: data/video_feature/CLIP_L
+  causal_feature_path: data/causal_feature
+  vocab_path: null
+  batch_size: 64
+  num_thread_reader: 4
+  qmax_words: 30
+  amax_words: 38
+  max_feats: 32
+  mc: 4
+  a2id: null
+  feat_type: CLIPL
+model:
+  name: CRA
+  baseline: refine
+  lan: RoBERTa
+  lan_weight_path: roberta-base
+  feature_dim: 768
+  word_dim: 768
+  num_layers: 2
+  num_heads: 8
+  d_model: 768
+  d_ff: 768
+  dropout: 0.3
+  vocab_size: 50265
+  n_negs: 1
+  prop_num: 1
+  sigma: 9
+  gamma: 1
+  lamb: 0.15
+  window_sizes:
+  - 1
+  - 3
+  - 5
+  time_penalty: null
+  align_loss: 0.5
+  do: true
+  recon_loss: null
+  nce_loss: 0
+  vg_loss: 1
+  vote: 0
+  gpeb_enabled: true
+  gpeb_version: '1.0'
+  gpeb_require_question_only: true
+  gpeb_hidden_dim: 256
+  gpeb_num_bins: 4
+  gpeb_dropout: 0.1
+  gpeb_use_grounding_prior: true
+  gpeb_grounding_prior_clip: 4.0
+  gpeb_grounding_scale_max: 5.0
+  gpeb_boundary_temperature: 0.7
+  gpeb_assignment_temperature: 0.35
+  gpeb_boundary_bias_init: -2.0
+  gpeb_min_event_mass: 0.25
+  gpeb_counterfactual_temperature: 0.15
+  gpeb_merge_strength: 1.0
+  gpeb_split_strength: 0.9
+  gpeb_concurrent_temperature: 0.5
+  gpeb_concurrent_bias_init: -2.0
+  gpeb_concurrent_context_scale: 0.1
+  gpeb_concurrent_degree_max: 1.0
+  gpeb_detach_backbone_inputs: true
+  gpeb_residual_dropout: 0.1
+  gpeb_residual_max_ratio: 0.1
+  gpeb_enable_ground_refinement: true
+  gpeb_ground_refine_max: 0.05
+  gpeb_aux_detach_answer: true
+  gpeb_aux_logit_scale: 10.0
+  gpeb_aux_qa_weight: 0.05
+  gpeb_merge_necessity_weight: 0.1
+  gpeb_split_invariance_weight: 0.05
+  gpeb_ground_consistency_weight: 0.1
+  gpeb_boundary_sparsity_weight: 0.005
+  gpeb_min_event_weight: 0.01
+  gpeb_concurrent_sparsity_weight: 0.002
+  gpeb_min_effective_events: 1.5
+  gpeb_necessity_temperature: 0.25
+  gpeb_merge_ground_harm_scale: 1.0
+  gpeb_split_ground_weight: 1.0
+  gpeb_split_distill_temperature: 1.0
+  gpeb_counterfactual_start_epoch: 2
+  gpeb_counterfactual_ramp_epochs: 3
+optim:
+  pipeline: cra
+  optimizer: Adam
+  loss:
+    ce:
+      vq: 1
+      vqa: 1
+    align:
+      g: 0.5
+  clip: 12
+  lr: 1.0e-05
+  gpeb_lr: 5.0e-05
+  gpeb_weight_decay: 0
+  weight_decay: 0
+  epochs: 30
+  save_period: 1
+  lr_scheduler: warmup
+  step_size: 1
+  amsgrad: true
+stat:
+  monitor:
+    mode: max
+    metric: acc
+    early_stop: 30
+    vis: false
+    display_port: 8099
+  record_dir: ram/store/output
+  resume: null
+misc:
+  running_name: CRA/STAR/CRA
+  info: STAR [CLIP-L] (CRA)
+  cuda: '0'
+  seed: 2024
+wandb:
+  enabled: true
+  project: CRA-GQA-STAR
+  entity: null
+  name: CRA-STAR-CLIPL-RoBERTa-seed2024
+  mode: offline
+  dir: ram/store/wandb
+  tags:
+  - CRA
+  - STAR
+  - CLIP-L
+  - RoBERTa

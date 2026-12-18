@@ -1,0 +1,14 @@
+*.pyc
+output/*
+data
+/runs/
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.npy
+*.zip
+.env*
+__pycache__/
+.ipynb_checkpoints/
+wandb/

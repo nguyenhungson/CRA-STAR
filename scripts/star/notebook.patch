@@ -1,0 +1,452 @@
+diff --git a/config/CRA/CRA_STAR.yml b/config/CRA/CRA_STAR.yml
+index 80ef934..1684530 100644
+--- a/config/CRA/CRA_STAR.yml
++++ b/config/CRA/CRA_STAR.yml
+@@ -1,44 +1,22 @@
+-# the config for current running
+ dataset:
+-  # csv_path: path to a csv containing columns video_id, question, answer
+-  # features_path: dictionary  to video frames
+-  # qmax_words: maximum number of words for a question
+-  # amax_words: maximum number of words for an answer
+-  # tokenizer: BERT tokenizer
+-  # a2id: answer to index mapping
+-  # ivqa: whether to use iVQA or not
+-  # max_feats: maximum frames to sample from a video
+   name: star
+-  csv_path: data/star
+-  features_path: data/star/video_feature/CLIP_L
+-  causal_feature_path: data/star/causal_feature
+-  # csv_path: /data3/pengchaomian/Casual-GQA2/data/nextgqa
+-  # features_path: /data3/pengchaomian/Casual-GQA2/data/video_feature/CLIP_L2
+-  vocab_path: 
++  csv_path: data
++  features_path: data/video_feature/CLIP_L
++  causal_feature_path: data/causal_feature
++  vocab_path: null
+   batch_size: 64
+   num_thread_reader: 4
+   qmax_words: 30
+   amax_words: 38
+   max_feats: 32
+-  # multi choice
+   mc: 4
+-  a2id: 
++  a2id: null
+   feat_type: CLIPL
+-
+ model:
+-  # feature_dim: dimension of the input video features
+-  # word_dim: dimension of the input question features
+-  # num_layers: number of transformer layers
+-  # num_heads: number of transformer heads
+-  # d_model: dimension for the transformer and final embedding
+-  # d_ff: hidden dimension in the transformer
+-  # dropout: dropout rate in the transformer
+-  # vocab_size: size of the vocabulary for the masked language modeling head
+-  # baseline: qa baseline does not use the video, video baseline does not use the question
+   name: CRA
+   baseline: refine
+   lan: RoBERTa
+-  lan_weight_path: "/data2/chenweixing/Other/VQA/roberta-base"
++  lan_weight_path: roberta-base
+   feature_dim: 768
+   word_dim: 768
+   num_layers: 2
+@@ -51,35 +29,78 @@ model:
+   prop_num: 1
+   sigma: 9
+   gamma: 1
+-  # control the overlap extent of different proposal, 0: no overlap, 1 no diversity
+   lamb: 0.15
+-  window_sizes: [1,3,5]
+-  time_penalty: # 0.1
++  window_sizes:
++  - 1
++  - 3
++  - 5
++  time_penalty: null
+   align_loss: 0.5
+-  do: True # False # causal intervention
+-  recon_loss: # 1
+-  # InfoNCEloss
+-  nce_loss: 0 # 1 # 0.05
+-  # trade offf with video grounding loss
++  do: true
++  recon_loss: null
++  nce_loss: 0
+   vg_loss: 1
+-  # determine the best temporal proposal during inference
+   vote: 0
+-
++  gpeb_enabled: true
++  gpeb_version: '1.0'
++  gpeb_require_question_only: true
++  gpeb_hidden_dim: 256
++  gpeb_num_bins: 4
++  gpeb_dropout: 0.1
++  gpeb_use_grounding_prior: true
++  gpeb_grounding_prior_clip: 4.0
++  gpeb_grounding_scale_max: 5.0
++  gpeb_boundary_temperature: 0.7
++  gpeb_assignment_temperature: 0.35
++  gpeb_boundary_bias_init: -2.0
++  gpeb_min_event_mass: 0.25
++  gpeb_counterfactual_temperature: 0.15
++  gpeb_merge_strength: 1.0
++  gpeb_split_strength: 0.9
++  gpeb_concurrent_temperature: 0.5
++  gpeb_concurrent_bias_init: -2.0
++  gpeb_concurrent_context_scale: 0.1
++  gpeb_concurrent_degree_max: 1.0
++  gpeb_detach_backbone_inputs: true
++  gpeb_residual_dropout: 0.1
++  gpeb_residual_max_ratio: 0.1
++  gpeb_enable_ground_refinement: true
++  gpeb_ground_refine_max: 0.05
++  gpeb_aux_detach_answer: true
++  gpeb_aux_logit_scale: 10.0
++  gpeb_aux_qa_weight: 0.05
++  gpeb_merge_necessity_weight: 0.1
++  gpeb_split_invariance_weight: 0.05
++  gpeb_ground_consistency_weight: 0.1
++  gpeb_boundary_sparsity_weight: 0.005
++  gpeb_min_event_weight: 0.01
++  gpeb_concurrent_sparsity_weight: 0.002
++  gpeb_min_effective_events: 1.5
++  gpeb_necessity_temperature: 0.25
++  gpeb_merge_ground_harm_scale: 1.0
++  gpeb_split_ground_weight: 1.0
++  gpeb_split_distill_temperature: 1.0
++  gpeb_counterfactual_start_epoch: 2
++  gpeb_counterfactual_ramp_epochs: 3
+ optim:
+   pipeline: cra
+   optimizer: Adam
+-  loss: {"ce": {"vq":1, "vqa":1}, "align": {"g": 0.5}}
+-  # gradient clipping
++  loss:
++    ce:
++      vq: 1
++      vqa: 1
++    align:
++      g: 0.5
+   clip: 12
+-  lr: 1.e-5
++  lr: 1.0e-05
++  gpeb_lr: 5.0e-05
++  gpeb_weight_decay: 0
+   weight_decay: 0
+   epochs: 30
+   save_period: 1
+-  # lr_scheduler: if warmup, the step will be 
+   lr_scheduler: warmup
+   step_size: 1
+   amsgrad: true
+-
+ stat:
+   monitor:
+     mode: max
+@@ -87,13 +108,22 @@ stat:
+     early_stop: 30
+     vis: false
+     display_port: 8099
+-  record_dir: ./output
+-  resume: # "/data2/chenweixing/Other/VQA/GroundedVQA/Causal-GQA/output/CI/STAR/CI_Vis/checkpoint/model_best.pth"
+-
++  record_dir: ram/store/output
++  resume: null
+ misc:
+-  # the name only for this running, not the task
+-  running_name: 'CRA/STAR/CRA'
+-  info: "Temp[CLIP] (CRA)"
+-  cuda: "2"
++  running_name: CRA/STAR/CRA
++  info: STAR [CLIP-L] (CRA)
++  cuda: '0'
+   seed: 2024
+-  
++wandb:
++  enabled: true
++  project: CRA-GQA-STAR
++  entity: null
++  name: CRA-STAR-CLIPL-RoBERTa-seed2024
++  mode: offline
++  dir: ram/store/wandb
++  tags:
++  - CRA
++  - STAR
++  - CLIP-L
++  - RoBERTa
+diff --git a/modules/m_cra/causal_module.py b/modules/m_cra/causal_module.py
+index eabe884..79b8066 100644
+--- a/modules/m_cra/causal_module.py
++++ b/modules/m_cra/causal_module.py
+@@ -87,7 +87,7 @@ class LinguisticInterventionVocab(nn.Module):
+ class LinguisticInterventionGraphFID(nn.Module):
+     def __init__(self, causal_feature_path):
+         super(LinguisticInterventionGraphFID, self).__init__()
+-        qa_graphs = torch.load(os.path.join(causal_feature_path, "qa_graphs.npy"))["k_center"]
++        qa_graphs = torch.load(os.path.join(causal_feature_path, "qa_graphs.npy"), weights_only=False)["k_center"]
+         node = qa_graphs.x
+         self.edge = qa_graphs.edge_index
+         self.node = nn.Parameter(node.cuda().to(torch.float32).requires_grad_())
+@@ -115,7 +115,7 @@ class LinguisticInterventionGraphFID(nn.Module):
+ class LinguisticInterventionGraph(nn.Module):
+     def __init__(self, cfgs):
+         super(LinguisticInterventionGraph, self).__init__()
+-        qa_graphs = torch.load(os.path.join(cfgs["dataset"]["causal_feature_path"], "qa_graphs.npy"))["k_center"]
++        qa_graphs = torch.load(os.path.join(cfgs["dataset"]["causal_feature_path"], "qa_graphs.npy"), weights_only=False)["k_center"]
+         node = qa_graphs.x
+         self.edge = qa_graphs.edge_index
+         self.node = nn.Parameter(node.cuda().to(torch.float32).requires_grad_())
+@@ -139,7 +139,7 @@ class LinguisticInterventionGraph(nn.Module):
+ class VisualIntervention(nn.Module):
+     def __init__(self, cfgs):
+         super(VisualIntervention, self).__init__()
+-        visual_clusters = torch.load(os.path.join(cfgs["dataset"]["causal_feature_path"], "visual_clusters.npy"))["k_center"]
++        visual_clusters = torch.load(os.path.join(cfgs["dataset"]["causal_feature_path"], "visual_clusters.npy"), weights_only=False)["k_center"]
+         self.visual_clusters = nn.Parameter(visual_clusters.cuda().to(torch.float32).requires_grad_())
+         self.do = FrontDoorIntervention(cfgs)
+         self.norm = nn.LayerNorm(cfgs["model"]["d_model"])
+diff --git a/modules/m_tempclip/language_model.py b/modules/m_tempclip/language_model.py
+index f2861c5..7479c36 100644
+--- a/modules/m_tempclip/language_model.py
++++ b/modules/m_tempclip/language_model.py
+@@ -15,12 +15,12 @@ class Bert(nn.Module):
+             self.bert = DistilBertModel.from_pretrained("distilbert-base-uncased", config=config)
+         elif lan == 'BERT':
+             from transformers import BertModel, BertConfig
+-            config = BertConfig.from_pretrained("/data2/chenweixing/Other/VQA/bert-base-uncased", output_hidden_states=True)
+-            self.bert = BertModel.from_pretrained("/data2/chenweixing/Other/VQA/bert-base-uncased", config=config)
++            config = BertConfig.from_pretrained("bert-base-uncased", output_hidden_states=True)
++            self.bert = BertModel.from_pretrained("bert-base-uncased", config=config)
+         elif lan == 'RoBERTa':
+             from transformers import RobertaModel, RobertaConfig
+-            config = RobertaConfig.from_pretrained("/data2/chenweixing/Other/VQA/roberta-base", output_hidden_states=True)
+-            self.bert = RobertaModel.from_pretrained("/data2/chenweixing/Other/VQA/roberta-base", config=config)
++            config = RobertaConfig.from_pretrained("roberta-base", output_hidden_states=True)
++            self.bert = RobertaModel.from_pretrained("roberta-base", config=config)
+         elif lan == 'DeBERTa':
+             from transformers import DebertaConfig, DebertaModel
+             config = DebertaConfig.from_pretrained("microsoft/deberta-base", output_hidden_states=True)
+diff --git a/pipeline/base.py b/pipeline/base.py
+index 51d24c3..07b1604 100644
+--- a/pipeline/base.py
++++ b/pipeline/base.py
+@@ -4,6 +4,8 @@ import time
+ import torch
+ import json
+ import pandas as pd
++import numbers
++import wandb
+ from numpy import inf
+ from models import model_fns
+ from utils import *
+@@ -69,6 +71,48 @@ class BasePipeline(object):
+         self.monitor = Monitor(cfgs)
+         self.monitor.log_info(json.dumps(cfgs,sort_keys=True,indent=4), end='\n')
+ 
++        self.wandb_run = None
++        wandb_cfg = cfgs.get("wandb", {})
++
++        if wandb_cfg.get("enabled", False):
++            wandb_dir = wandb_cfg.get(
++                "dir",
++                "/content/wandb",
++            )
++
++            os.makedirs(
++                wandb_dir,
++                exist_ok=True,
++            )
++
++            self.wandb_run = wandb.init(
++                project=wandb_cfg.get(
++                    "project",
++                    "CRA-GQA",
++                ),
++                entity=wandb_cfg.get(
++                    "entity",
++                ) or None,
++                name=wandb_cfg.get(
++                    "name",
++                ),
++                mode=wandb_cfg.get(
++                    "mode",
++                    "online",
++                ),
++                tags=wandb_cfg.get(
++                    "tags",
++                    [],
++                ),
++                dir=wandb_dir,
++                config=cfgs,
++            )
++
++            self.wandb_run.watch(
++                self.model,
++                log=None,
++            )
++
+ 
+     def train(self):
+         not_improved_count = 0
+@@ -82,6 +126,66 @@ class BasePipeline(object):
+             # save logged informations into log dict
+             log = {'epoch': epoch}
+             log.update(score)
++
++            if self.wandb_run is not None:
++                wandb_metrics = {
++                    "epoch": epoch,
++                    "optim/lr": float(
++                        self.optimizer
++                        .param_groups[0]["lr"]
++                    ),
++                }
++
++                for key, value in (
++                    self.monitor.name2val.items()
++                ):
++                    if isinstance(
++                        value,
++                        numbers.Number,
++                    ):
++                        wandb_metrics[
++                            f"train/{key}"
++                        ] = float(value)
++
++                for key, value in score.items():
++                    if isinstance(
++                        value,
++                        numbers.Number,
++                    ):
++                        wandb_metrics[
++                            key.replace(
++                                "_",
++                                "/",
++                                1,
++                            )
++                        ] = float(value)
++
++                    elif isinstance(value, dict):
++                        for subkey, subvalue in (
++                            value.items()
++                        ):
++                            if isinstance(
++                                subvalue,
++                                numbers.Number,
++                            ):
++                                metric_name = (
++                                    key.replace(
++                                        "_",
++                                        "/",
++                                        1,
++                                    )
++                                    + "/"
++                                    + str(subkey)
++                                )
++
++                                wandb_metrics[
++                                    metric_name
++                                ] = float(subvalue)
++
++                self.wandb_run.log(
++                    wandb_metrics,
++                    step=epoch,
++                )
+             self._record_best(log, result)
+ 
+             # print logged informations to the screen
+@@ -118,24 +222,43 @@ class BasePipeline(object):
+         self._print_best()
+         self._print_best_to_file()
+ 
++        if self.wandb_run is not None:
++            self.wandb_run.finish()
++
+     def _print_best_to_file(self):
+         crt_time = time.asctime(time.localtime(time.time()))
+         self.best_recorder['val']['time'] = crt_time
+         self.best_recorder['test']['time'] = crt_time
+-        self.best_recorder['val']['seed'] = self.args["seed"]
+-        self.best_recorder['test']['seed'] = self.args["seed"]
++        self.best_recorder['val']['seed'] = self.cfgs["misc"]["seed"]
++        self.best_recorder['test']['seed'] = self.cfgs["misc"]["seed"]
+         self.best_recorder['val']['best_model_from'] = 'val'
+         self.best_recorder['test']['best_model_from'] = 'test'
+ 
+-        if not os.path.exists(self.args["record_dir"]):
+-            os.makedirs(self.args["record_dir"])
+-        record_path = os.path.join(self.args["record_dir"], self.args["dataset_name"] + '.csv')
++        if not os.path.exists(self.cfgs["stat"]["record_dir"]):
++            os.makedirs(self.cfgs["stat"]["record_dir"])
++        record_path = os.path.join(self.cfgs["stat"]["record_dir"], self.cfgs["dataset"]["name"] + '.csv')
+         if not os.path.exists(record_path):
+             record_table = pd.DataFrame()
+         else:
+             record_table = pd.read_csv(record_path)
+-        record_table = record_table.append(self.best_recorder['val'], ignore_index=True)
+-        record_table = record_table.append(self.best_recorder['test'], ignore_index=True)
++        record_table = pd.concat(
++            [
++                record_table,
++                pd.DataFrame([
++                    self.best_recorder['val']
++                ]),
++            ],
++            ignore_index=True,
++        )
++        record_table = pd.concat(
++            [
++                record_table,
++                pd.DataFrame([
++                    self.best_recorder['test']
++                ]),
++            ],
++            ignore_index=True,
++        )
+         record_table.to_csv(record_path, index=False)
+ 
+     def _save_checkpoint(self, epoch, save_best=False):
+@@ -184,10 +307,10 @@ class BasePipeline(object):
+             self.best_recorder['test'].update(log)
+ 
+     def _print_best(self):
+-        print('Best results (w.r.t {}) in validation set:'.format(self.args["monitor_metric"]))
++        print('Best results (w.r.t {}) in validation set:'.format(self.cfgs["stat"]["monitor"]["metric"]))
+         for key, value in self.best_recorder['val'].items():
+             print('\t{:15s}: {}'.format(str(key), value))
+ 
+-        print('Best results (w.r.t {}) in test set:'.format(self.args["monitor_metric"]))
++        print('Best results (w.r.t {}) in test set:'.format(self.cfgs["stat"]["monitor"]["metric"]))
+         for key, value in self.best_recorder['test'].items():
+             print('\t{:15s}: {}'.format(str(key), value))
+diff --git a/utils/dataloader/dataloaders.py b/utils/dataloader/dataloaders.py
+index 4257980..5f63e72 100644
+--- a/utils/dataloader/dataloaders.py
++++ b/utils/dataloader/dataloaders.py
+@@ -93,7 +93,7 @@ def build_dataloaders(cfgs, a2id, tokenizer, ddp=False):
+         collate_fn=videoqa_collate_fn,
+         batch_sampler=test_sampler, 
+         pin_memory=True if ddp else False
+-    ) if cfgs["dataset"]["name"] != "STAR" else None
++    ) if cfgs["dataset"]["name"] != "star" else None
+ 
+ 
+     return train_loader, val_loader, test_loader
+\ No newline at end of file
+diff --git a/utils/dataloader/dataset.py b/utils/dataloader/dataset.py
+index 1f57497..29e6f98 100644
+--- a/utils/dataloader/dataset.py
++++ b/utils/dataloader/dataset.py
+@@ -50,7 +50,7 @@ class VideoQADataset(Dataset):
+         
+         # NOTE gsub
+         # self.gsub = load_file(f"data/nextgqa/gsub_{split}.json") if split != "train" else None
+-        self.gsub = load_file(f"data/{cfgs['dataset']['name']}/gsub_{split}.json") if split != "train" else None
++        self.gsub = load_file(osp.join(cfgs["dataset"]["csv_path"], f"gsub_{split}.json")) if split != "train" else None
+ 
+         self.v_questions = {}
+         self.max_feats = cfgs["dataset"]["max_feats"]
